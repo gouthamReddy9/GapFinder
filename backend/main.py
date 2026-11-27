@@ -11,7 +11,18 @@ from diagnostic import topic_map,make_quiz,evaluate,gaps,revision_plan,map_past_
 Base.metadata.create_all(bind=engine)
 pwd=CryptContext(schemes=["bcrypt"],deprecated="auto")
 app=FastAPI(title="GapFinder AI API")
-app.add_middleware(CORSMiddleware,allow_origins=["http://localhost:5173"],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://localhost:5173"
+).split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in origins],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
 UPLOAD=os.getenv("UPLOAD_DIR","../storage/uploads");os.makedirs(UPLOAD,exist_ok=True)
 QUIZZES={}
 db=SessionLocal()
